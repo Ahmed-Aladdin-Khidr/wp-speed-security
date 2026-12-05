@@ -6,11 +6,17 @@
 		e.preventDefault();
 		btn.disabled = true;
 		btn.textContent = 'Checking…';
-		var t0 = performance.now();
-		fetch(SST.home + (SST.home.indexOf('?') > -1 ? '&' : '?') + 'sst_check=' + Date.now(), { credentials: 'omit', cache: 'no-store' })
-			.then(function (res) {
-				return res.text().then(function (html) { return { res: res, html: html, ms: Math.round(performance.now() - t0) }; });
-			})
+		var url = SST.home + (SST.home.indexOf('?') > -1 ? '&' : '?') + 'sst_check=' + Date.now();
+		var load = function (creds) {
+			var t0 = performance.now();
+			return fetch(url, { credentials: creds, cache: 'no-store' }).then(function (res) {
+				return res.text().then(function (html) { return { res: res, html: html, ms: Math.round(performance.now() - t0), creds: creds }; });
+			});
+		};
+		var isWp = function (html) { return /wp-(content|includes)/.test(html); };
+		// First as a visitor; if the host answers with a bot-check page, retry with this browser's cookies.
+		load('omit')
+			.then(function (r) { return isWp(r.html) ? r : load('same-origin'); })
 			.then(function (r) {
 				var doc = new DOMParser().parseFromString(r.html, 'text/html');
 				var imgs = Array.prototype.slice.call(doc.querySelectorAll('img'));
@@ -29,6 +35,7 @@
 				data.append('emoji', r.html.indexOf('wp-emoji') > -1 ? 1 : 0);
 				data.append('version', doc.querySelector('meta[name="generator"][content^="WordPress"]') ? 1 : 0);
 				data.append('miss_hdrs', miss.join(','));
+				data.append('mode', r.creds === 'omit' ? 'visitor' : 'cookies');
 				return fetch(SST.ajax, { method: 'POST', body: data, credentials: 'same-origin' });
 			})
 			.then(function () { location.hash = 'sst-check'; location.reload(); })

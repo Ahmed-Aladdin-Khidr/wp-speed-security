@@ -81,7 +81,7 @@ final class SST_Scan {
 		$miss = array_values( array_intersect( array( 'x-content-type-options', 'x-frame-options', 'referrer-policy' ), explode( ',', (string) ( $in['miss_hdrs'] ?? '' ) ) ) );
 		$out  = array(
 			'ok'         => $code >= 200 && $code < 400,
-			'source'     => 'browser',
+			'source'     => ( 'cookies' === ( $in['mode'] ?? '' ) ) ? 'browser_cookies' : 'browser',
 			'code'       => $code,
 			'ms'         => absint( $in['ms'] ?? 0 ),
 			'kb'         => round( absint( $in['bytes'] ?? 0 ) / 1024, 1 ),

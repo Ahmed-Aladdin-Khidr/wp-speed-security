@@ -316,7 +316,10 @@ final class SST_Admin {
 			);
 		}
 		echo '</div>';
-		$how = 'browser' === ( $s['source'] ?? '' ) ? 'from your browser, as a first-time visitor (no login cookies)' : 'from the server';
+		$how = array(
+			'browser'         => 'from your browser, as a first-time visitor (no login cookies)',
+			'browser_cookies' => 'from your browser with your cookies, because the host shows first-time visitors a bot check (admin bar scripts are counted)',
+		)[ $s['source'] ?? '' ] ?? 'from the server';
 		printf( '<p class="sst-muted">Checked %s, %s. For full timings such as LCP, run Lighthouse.</p>', esc_html( $when ), esc_html( $how ) );
 	}
 
