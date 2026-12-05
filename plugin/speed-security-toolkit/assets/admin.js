@@ -19,7 +19,7 @@
 			.then(function (r) { return isWp(r.html) ? r : load('same-origin'); })
 			.then(function (r) {
 				var doc = new DOMParser().parseFromString(r.html, 'text/html');
-				var imgs = Array.prototype.slice.call(doc.querySelectorAll('img'));
+				var imgs = Array.prototype.slice.call(doc.querySelectorAll('img')).filter(function (i) { return !i.closest('#wpadminbar'); });
 				var miss = ['x-content-type-options', 'x-frame-options', 'referrer-policy'].filter(function (h) { return !r.res.headers.get(h); });
 				var data = new FormData();
 				data.append('action', 'sst_save_scan');
