@@ -8,11 +8,11 @@ services:
     depends_on: [db]
     ports: ["8088:80"]
     environment: {WORDPRESS_DB_HOST: db, WORDPRESS_DB_USER: wp, WORDPRESS_DB_PASSWORD: wp, WORDPRESS_DB_NAME: wp}
-    volumes: [wp:/var/www/html, ./plugin/speed-security-toolkit:/var/www/html/wp-content/plugins/speed-security-toolkit]
+    volumes: [wp:/var/www/html, ./plugin/speed-security-toolkit:/var/www/html/wp-content/plugins/speed-security-toolkit, ./plugin/bloom-demo-content:/var/www/html/wp-content/plugins/bloom-demo-content]
   cli:
     image: wordpress:cli-php8.3
     depends_on: [wp]
     user: "33:33"
     environment: {WORDPRESS_DB_HOST: db, WORDPRESS_DB_USER: wp, WORDPRESS_DB_PASSWORD: wp, WORDPRESS_DB_NAME: wp}
-    volumes: [wp:/var/www/html, ./plugin/speed-security-toolkit:/var/www/html/wp-content/plugins/speed-security-toolkit]
+    volumes: [wp:/var/www/html, ./plugin/speed-security-toolkit:/var/www/html/wp-content/plugins/speed-security-toolkit, ./plugin/bloom-demo-content:/var/www/html/wp-content/plugins/bloom-demo-content]
 volumes: {db: {}, wp: {}}
