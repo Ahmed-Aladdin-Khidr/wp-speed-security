@@ -62,7 +62,7 @@ final class Bloom_Enquiries {
 					'label_count'               => array( 'singular' => $l[1], 'plural' => $l[1], 'context' => null, 'domain' => 'bloom-demo' ),
 					'public'                    => false,
 					'protected'                 => true,
-					'exclude_from_search'       => true,
+					'exclude_from_search'       => false,
 					'show_in_admin_status_list' => true,
 					'show_in_admin_all_list'    => true,
 				)
