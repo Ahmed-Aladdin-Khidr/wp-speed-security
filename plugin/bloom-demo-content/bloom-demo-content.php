@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Bloom & Root Demo Content
  * Description: Creates the pages, posts and menu of a fictional plant studio, so the demo site looks like a real small-business site. Uses the images bundled with Twenty Twenty-Five.
- * Version: 0.1.0
+ * Version: 0.2.0
  * Requires at least: 6.4
  * Requires PHP: 8.1
  * Author: Ahmed Aladdin
@@ -150,7 +150,47 @@ final class Bloom_Demo {
 		}
 		update_option( self::FLAG, 1 );
 	}
+
+	/** Version 2: replace the theme's sample footer links with the studio's own footer. */
+	public static function footer(): void {
+		if ( (int) get_option( 'bloom_demo_version' ) >= 2 || 'twentytwentyfive' !== get_stylesheet() ) {
+			return;
+		}
+		$link = static function ( string $slug, string $label ): string {
+			$page = get_page_by_path( $slug );
+			$url  = $page ? get_permalink( $page ) : home_url( '/' . $slug . '/' );
+			return '<!-- wp:paragraph --><p><a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a></p><!-- /wp:paragraph -->';
+		};
+		$col = static fn( string $inner ) => '<!-- wp:column --><div class="wp-block-column">' . $inner . '</div><!-- /wp:column -->';
+		$content = '<!-- wp:group {"style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|50"}}},"layout":{"type":"constrained"}} -->
+<div class="wp-block-group" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--50)">
+<!-- wp:columns {"align":"wide"} --><div class="wp-block-columns alignwide">'
+			. $col( '<!-- wp:site-title {"level":2} /--><!-- wp:site-tagline /-->' )
+			. $col( '<!-- wp:heading {"level":3,"fontSize":"medium"} --><h3 class="wp-block-heading has-medium-font-size">Shop</h3><!-- /wp:heading -->' . $link( 'plants', 'Plants' ) . $link( 'workshops', 'Workshops' ) )
+			. $col( '<!-- wp:heading {"level":3,"fontSize":"medium"} --><h3 class="wp-block-heading has-medium-font-size">Studio</h3><!-- /wp:heading -->' . $link( 'about', 'About' ) . $link( 'journal', 'Journal' ) . $link( 'contact', 'Contact' ) )
+			. $col( '<!-- wp:heading {"level":3,"fontSize":"medium"} --><h3 class="wp-block-heading has-medium-font-size">Visit</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Tuesday to Saturday<br>10:00 to 18:00</p><!-- /wp:paragraph -->' )
+			. '</div><!-- /wp:columns -->
+<!-- wp:separator {"align":"wide","className":"is-style-wide"} --><hr class="wp-block-separator alignwide has-alpha-channel-opacity is-style-wide"/><!-- /wp:separator -->
+<!-- wp:paragraph {"align":"left","fontSize":"small"} --><p class="has-text-align-left has-small-font-size">Bloom &amp; Root is a fictional business. Demo site for the <a href="https://github.com/Ahmed-Aladdin-Khidr/wp-speed-security">Speed &amp; Security Toolkit</a> WordPress plugin.</p><!-- /wp:paragraph -->
+</div><!-- /wp:group -->';
+
+		$existing = get_posts( array( 'post_type' => 'wp_template_part', 'name' => 'footer', 'numberposts' => 1, 'post_status' => 'any', 'tax_query' => array( array( 'taxonomy' => 'wp_theme', 'field' => 'name', 'terms' => 'twentytwentyfive' ) ) ) ); // phpcs:ignore
+		$data = array( 'post_type' => 'wp_template_part', 'post_status' => 'publish', 'post_name' => 'footer', 'post_title' => 'Footer', 'post_content' => $content );
+		if ( $existing ) {
+			$data['ID'] = $existing[0]->ID;
+			$id         = wp_update_post( $data );
+		} else {
+			$id = wp_insert_post( $data );
+		}
+		if ( $id && ! is_wp_error( $id ) ) {
+			wp_set_object_terms( $id, 'twentytwentyfive', 'wp_theme' );
+			wp_set_object_terms( $id, 'footer', 'wp_template_part_area' );
+		}
+		update_option( 'bloom_demo_version', 2 );
+	}
 }
+
+add_action( 'init', array( 'Bloom_Demo', 'footer' ), 20 );
 
 register_activation_hook( __FILE__, static function () {
 	global $wp_rewrite;
