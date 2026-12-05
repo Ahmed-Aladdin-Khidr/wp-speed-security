@@ -183,9 +183,9 @@ Lead: Book a workshop seat or ask us anything. We reply within one working day.
 |                               | {C17} Hours Tue-Sat 10-18    |
 |                               |   hello@bloomandroot.example |
 |                               |   Area: city centre (demo)   |
-|                               | [location.webp] alt "Map     |
-|                               |   illustration of the studio |
-|                               |   area"                      |
+|                               | [northern-buttercups] alt    |
+|                               |   "Yellow buttercup flowers  |
+|                               |   in green grass" (no map)   |
 |                               | Note: "This is a demo site.  |
 |                               |   Messages are stored for    |
 |                               |   the demo and never answered|
