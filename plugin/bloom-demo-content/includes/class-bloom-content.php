@@ -185,7 +185,7 @@ final class Bloom_Content {
 [bloom_contact]
 <!-- /wp:shortcode -->
 </div><!-- /wp:column --><!-- wp:column {"width":"41.67%"} --><div class="wp-block-column" style="flex-basis:41.67%">
-' . self::html( '<aside class="br-aside" aria-labelledby="visit-title"><h2 id="visit-title">Visit the studio</h2><dl class="br-dl"><dt>Hours</dt><dd>Tuesday to Saturday, 10:00 to 18:00</dd><dt>Email</dt><dd>hello@bloomandroot.example</dd><dt>Area</dt><dd>City centre (demo)</dd></dl><img src="' . esc_url( self::img( 'location.webp' ) ) . '" alt="Map illustration of the studio area" width="1200" height="600" loading="lazy" decoding="async"><p class="br-note">This is a demo site. Messages are stored for the demo and never answered as a real business.</p></aside>' ) . '</div><!-- /wp:column --></div><!-- /wp:columns -->';
+' . self::html( '<aside class="br-aside" aria-labelledby="visit-title"><h2 id="visit-title">Visit the studio</h2><dl class="br-dl"><dt>Hours</dt><dd>Tuesday to Saturday, 10:00 to 18:00</dd><dt>Email</dt><dd>hello@bloomandroot.example</dd><dt>Area</dt><dd>City centre (demo)</dd></dl><img src="' . esc_url( self::img( 'northern-buttercups-flowers.webp' ) ) . '" alt="Yellow buttercup flowers in green grass" width="1200" height="600" loading="lazy" decoding="async" style="aspect-ratio:2/1;object-fit:cover"><p class="br-note">This is a demo site. Messages are stored for the demo and never answered as a real business.</p></aside>' ) . '</div><!-- /wp:column --></div><!-- /wp:columns -->';
 
 		$privacy = self::p( 'Bloom & Root is a fictional business. This site is a demo for the Speed & Security Toolkit WordPress plugin.' )
 			. self::h2( 'What the contact form stores' )
@@ -271,7 +271,7 @@ final class Bloom_Content {
 			'plants'    => array( 'Indoor & balcony plants | Bloom & Root (demo)', 'Anthuriums, cacti, seasonal stems and garden plants, checked in the studio and delivered across the city in 24 hours. Demo shop.', 'category-anthuriums', 'Red anthurium flowers with glossy green leaves' ),
 			'workshops' => array( 'Plant workshops for beginners | Bloom & Root (demo)', 'Small-group repotting, balcony meadow and plant doctor workshops. No experience needed, tools and soil included. Book a seat online.', 'grid-flower-2', 'Black and white botanical photo of a thistle-like flower' ),
 			'about'     => array( 'About our small plant studio | Bloom & Root (demo)', 'From market stall to plant studio: fewer plants, more care, a care card for every room and a delivery bike.', 'malibu-plantlife', 'Shelves of potted plants in the studio' ),
-			'contact'   => array( 'Contact & workshop booking | Bloom & Root (demo)', 'Book a workshop seat or send us a question. Open Tuesday to Saturday, 10:00 to 18:00. Replies within one working day.', 'location', 'Map illustration of the studio area' ),
+			'contact'   => array( 'Contact & workshop booking | Bloom & Root (demo)', 'Book a workshop seat or send us a question. Open Tuesday to Saturday, 10:00 to 18:00. Demo site: messages are stored, not answered.', '', '' ),
 			'journal'   => array( 'Plant care journal | Bloom & Root (demo)', 'Short, practical plant care notes: watering, light, flowering and planting for bees.', 'botany-flowers-closeup', 'White peace lily flowers among green leaves' ),
 			'privacy'   => array( 'Privacy | Bloom & Root (demo)', 'What the demo contact form stores and when it is deleted.', '', '' ),
 			'five-plants-that-forgive-a-missed-watering' => array( 'Five plants that forgive a missed watering | Bloom & Root', 'Travel a lot or forget to water? Start with cacti, snake plants, ZZ plants, ponytail palms and jade. Here is when to water them.', 'category-cactus', 'Small cacti and succulents in terracotta pots' ),
@@ -317,6 +317,19 @@ final class Bloom_Content {
 		update_option( 'bloom_demo_version', self::VERSION ); // Set first so a fatal mid-way never loops on every request.
 		$kses = has_filter( 'content_save_pre', 'wp_filter_post_kses' );
 		kses_remove_filters(); // Seeded markup contains inline SVG; written by the plugin, not a visitor.
+		try {
+			self::run_upgrade();
+		} catch ( \Throwable $t ) {
+			// Never white-screen the site over demo content: log and carry on with the old pages.
+			error_log( 'Bloom demo upgrade failed: ' . $t->getMessage() ); // phpcs:ignore
+		} finally {
+			if ( $kses ) {
+				kses_init_filters();
+			}
+		}
+	}
+
+	private static function run_upgrade(): void {
 
 		foreach ( self::pages() as $slug => $page ) {
 			$post = get_page_by_path( $slug );
@@ -350,10 +363,6 @@ final class Bloom_Content {
 		}
 		self::navigation();
 		self::footer();
-
-		if ( $kses ) {
-			kses_init_filters();
-		}
 	}
 
 	/** Main menu: same links plus the "Book a workshop" button. */
