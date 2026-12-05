@@ -18,6 +18,7 @@ require_once __DIR__ . '/includes/class-bloom-workshops.php';
 require_once __DIR__ . '/includes/class-bloom-content.php';
 require_once __DIR__ . '/includes/class-bloom-front.php';
 require_once __DIR__ . '/includes/class-bloom-enquiries.php';
+require_once __DIR__ . '/includes/class-bloom-admin.php';
 
 final class Bloom_Demo {
 	const FLAG = 'bloom_demo_seeded';
@@ -203,6 +204,9 @@ add_action( 'init', array( 'Bloom_Demo', 'footer' ), 20 );
 add_action( 'init', array( 'Bloom_Content', 'upgrade' ), 21 );
 Bloom_Front::init();
 Bloom_Enquiries::init();
+if ( is_admin() ) {
+	Bloom_Admin::init();
+}
 
 
 
@@ -215,3 +219,5 @@ register_activation_hook( __FILE__, static function () {
 	Bloom_Enquiries::schedule();
 	flush_rewrite_rules();
 } );
+
+register_deactivation_hook( __FILE__, static fn() => wp_clear_scheduled_hook( 'bloom_enquiry_cleanup' ) );
