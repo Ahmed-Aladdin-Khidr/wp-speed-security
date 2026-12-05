@@ -7,8 +7,14 @@ final class SST_Security {
 
 	public static function init(): void {
 		if ( SST_Plugin::on( 'disable_xmlrpc' ) ) {
-			add_filter( 'xmlrpc_enabled', '__return_false' );
-			add_filter( 'wp_headers', static function ( $h ) { unset( $h['X-Pingback'] ); return $h; } );
+			add_filter( 'xmlrpc_enabled', array( __CLASS__, 'refuse_xmlrpc' ) );
+			add_filter(
+				'wp_headers',
+				static function ( $h ) {
+					unset( $h['X-Pingback'] );
+					return $h;
+				}
+			);
 			remove_action( 'wp_head', 'rsd_link' );
 		}
 		if ( SST_Plugin::on( 'hide_version' ) ) {
@@ -29,6 +35,13 @@ final class SST_Security {
 		}
 	}
 
+	public static function refuse_xmlrpc(): bool {
+		if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
+			SST_Log::add( 'xmlrpc' );
+		}
+		return false;
+	}
+
 	public static function headers(): void {
 		if ( headers_sent() ) {
 			return;
@@ -44,6 +57,7 @@ final class SST_Security {
 
 	public static function block_author_scan(): void {
 		if ( ! is_user_logged_in() && isset( $_GET['author'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			SST_Log::add( 'author_scan', 'author=' . sanitize_text_field( wp_unslash( $_GET['author'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
 			wp_safe_redirect( home_url( '/' ), 301 );
 			exit;
 		}
@@ -73,9 +87,18 @@ final class SST_Security {
 		return $user;
 	}
 
-	public static function record_fail(): void {
+	public static function record_fail( $username = '' ): void {
 		$k = self::key();
-		set_transient( $k, (int) get_transient( $k ) + 1, self::WINDOW );
+		$n = (int) get_transient( $k );
+		if ( $n >= self::MAX_FAILS ) {
+			return; // already locked; do not extend or re-log.
+		}
+		++$n;
+		set_transient( $k, $n, self::WINDOW );
+		SST_Log::add( 'login_failed', 'user: ' . sanitize_user( (string) $username ) );
+		if ( self::MAX_FAILS === $n ) {
+			SST_Log::add( 'lockout', '15 minutes' );
+		}
 	}
 
 	public static function clear_fails(): void {

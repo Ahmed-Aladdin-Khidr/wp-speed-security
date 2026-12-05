@@ -1,6 +1,6 @@
 # Speed & Security Toolkit (WordPress plugin)
 
-Small, safe speed and hardening switches for WordPress, each one a toggle under **Settings → Speed & Security**, plus a one-screen audit.
+Speed and hardening for WordPress as a real admin product: live Speed and Security scores, one-click recommended setup, 10 documented switches, a home page check, a hardening checklist with fixes, and an activity log of blocked attacks. Live demo: http://aladdin-wp.freedev.app (Bloom & Root, a fictional plant studio seeded by `plugin/bloom-demo-content`).
 
 **Speed:** remove emoji and oEmbed scripts, eager-load the first content image with `fetchpriority="high"` (LCP), optional script defer, slower Heartbeat.
 **Security:** disable XML-RPC, hide the WP version, security headers (nosniff, frame, referrer, permissions, HSTS on HTTPS), block `?author=` and guest REST user listing, limit failed logins (5 per 15 min per IP).
