@@ -10,6 +10,7 @@ final class SST_Admin {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'admin_post_sst_recommended', array( __CLASS__, 'apply_recommended' ) );
 		add_action( 'admin_post_sst_scan', array( __CLASS__, 'do_scan' ) );
+		add_action( 'wp_ajax_sst_save_scan', array( __CLASS__, 'save_scan' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'welcome' ) );
 		add_action( 'update_option_' . SST_Plugin::OPT, array( __CLASS__, 'log_change' ), 10, 2 );
 		add_filter( 'plugin_action_links_' . plugin_basename( SST_FILE ), array( __CLASS__, 'links' ) );
@@ -28,6 +29,16 @@ final class SST_Admin {
 			return;
 		}
 		wp_enqueue_style( 'sst-admin', SST_URL . 'assets/admin.css', array(), SST_VERSION );
+		wp_enqueue_script( 'sst-admin', SST_URL . 'assets/admin.js', array(), SST_VERSION, true );
+		wp_localize_script(
+			'sst-admin',
+			'SST',
+			array(
+				'home'  => home_url( '/' ),
+				'ajax'  => admin_url( 'admin-ajax.php' ),
+				'nonce' => wp_create_nonce( 'sst_save_scan' ),
+			)
+		);
 	}
 
 	public static function links( array $links ): array {
@@ -86,6 +97,14 @@ final class SST_Admin {
 		SST_Scan::run();
 		wp_safe_redirect( self::url( array( 'sst_msg' => 'scanned' ) ) . '#sst-check' );
 		exit;
+	}
+
+	public static function save_scan(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( null, 403 );
+		}
+		check_ajax_referer( 'sst_save_scan' );
+		wp_send_json_success( SST_Scan::save_from_browser( wp_unslash( $_POST ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 	}
 
 	public static function welcome(): void {
@@ -237,7 +256,7 @@ final class SST_Admin {
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<input type="hidden" name="action" value="sst_scan">
 						<?php wp_nonce_field( 'sst_scan' ); ?>
-						<button class="button">Run check</button>
+						<button class="button" id="sst-run-check">Run check</button>
 					</form>
 				</div>
 				<?php self::scan_panel(); ?>
@@ -272,9 +291,7 @@ final class SST_Admin {
 		}
 		$when = human_time_diff( (int) $s['time'] ) . ' ago';
 		if ( empty( $s['ok'] ) ) {
-			$why = ! empty( $s['challenge'] )
-				? 'Your host answered with a bot-check page instead of your site, so the server cannot test itself. Run Lighthouse in your browser instead.'
-				: 'Could not load the home page: ' . ( $s['error'] ?? 'HTTP ' . (int) ( $s['code'] ?? 0 ) );
+			$why = 'Could not load the home page: ' . ( $s['error'] ?? 'HTTP ' . (int) ( $s['code'] ?? 0 ) ) . '. If the site opens fine in your browser, your host may block pages from loading themselves; run the check again with JavaScript on.';
 			printf( '<p class="sst-muted">%s (%s)</p>', esc_html( $why ), esc_html( $when ) );
 			return;
 		}
@@ -299,7 +316,8 @@ final class SST_Admin {
 			);
 		}
 		echo '</div>';
-		printf( '<p class="sst-muted">Checked %s. Server-side numbers; use Lighthouse for real-browser timings.</p>', esc_html( $when ) );
+		$how = 'browser' === ( $s['source'] ?? '' ) ? 'from your browser, as a first-time visitor (no login cookies)' : 'from the server';
+		printf( '<p class="sst-muted">Checked %s, %s. For full timings such as LCP, run Lighthouse.</p>', esc_html( $when ), esc_html( $how ) );
 	}
 
 	private static function log_table(): void {

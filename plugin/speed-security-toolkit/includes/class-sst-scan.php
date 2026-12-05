@@ -75,6 +75,33 @@ final class SST_Scan {
 		return $out;
 	}
 
+	/** Stores a result measured in the admin's browser (see assets/admin.js). */
+	public static function save_from_browser( array $in ): array {
+		$code = (int) ( $in['code'] ?? 0 );
+		$miss = array_values( array_intersect( array( 'x-content-type-options', 'x-frame-options', 'referrer-policy' ), explode( ',', (string) ( $in['miss_hdrs'] ?? '' ) ) ) );
+		$out  = array(
+			'ok'         => $code >= 200 && $code < 400,
+			'source'     => 'browser',
+			'code'       => $code,
+			'ms'         => absint( $in['ms'] ?? 0 ),
+			'kb'         => round( absint( $in['bytes'] ?? 0 ) / 1024, 1 ),
+			'scripts'    => absint( $in['scripts'] ?? 0 ),
+			'styles'     => absint( $in['styles'] ?? 0 ),
+			'images'     => absint( $in['images'] ?? 0 ),
+			'no_dims'    => absint( $in['no_dims'] ?? 0 ),
+			'first_lazy' => ! empty( $in['first_lazy'] ),
+			'emoji'      => ! empty( $in['emoji'] ),
+			'version'    => ! empty( $in['version'] ),
+			'miss_hdrs'  => $miss,
+			'time'       => time(),
+		);
+		if ( ! $out['ok'] ) {
+			$out['error'] = 'HTTP ' . $code;
+		}
+		update_option( self::OPT, $out, false );
+		return $out;
+	}
+
 	public static function last(): array {
 		$v = get_option( self::OPT );
 		return is_array( $v ) ? $v : array();
