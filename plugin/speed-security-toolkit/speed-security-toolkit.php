@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Speed & Security Toolkit
  * Description: Safe speed and hardening switches for WordPress, with live scores, a page check, an activity log and a one-click recommended setup.
- * Version: 0.3.0
+ * Version: 0.3.1
  * Requires at least: 6.4
  * Requires PHP: 8.1
  * Author: Ahmed Aladdin
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SST_VERSION', '0.3.0' );
+define( 'SST_VERSION', '0.3.1' );
 define( 'SST_FILE', __FILE__ );
 define( 'SST_URL', plugin_dir_url( __FILE__ ) );
 
