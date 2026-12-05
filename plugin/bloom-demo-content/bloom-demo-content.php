@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Bloom & Root Demo Content
  * Description: Creates the pages, posts and menu of a fictional plant studio, so the demo site looks like a real small-business site. Uses the images bundled with Twenty Twenty-Five.
- * Version: 0.3.0
+ * Version: 0.4.0
  * Requires at least: 6.4
  * Requires PHP: 8.1
  * Author: Ahmed Aladdin
@@ -12,7 +12,11 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'BLOOM_DEMO_FILE', __FILE__ );
+define( 'BLOOM_DEMO_VERSION', '0.4.0' );
 require_once __DIR__ . '/includes/class-bloom-seo.php';
+require_once __DIR__ . '/includes/class-bloom-workshops.php';
+require_once __DIR__ . '/includes/class-bloom-content.php';
+require_once __DIR__ . '/includes/class-bloom-front.php';
 
 final class Bloom_Demo {
 	const FLAG = 'bloom_demo_seeded';
@@ -194,6 +198,9 @@ final class Bloom_Demo {
 }
 
 add_action( 'init', array( 'Bloom_Demo', 'footer' ), 20 );
+// Version-gated upgrades run on init: FTP deploys never re-run the activation hook.
+add_action( 'init', array( 'Bloom_Content', 'upgrade' ), 21 );
+Bloom_Front::init();
 
 
 
