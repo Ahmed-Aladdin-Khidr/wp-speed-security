@@ -17,6 +17,7 @@ require_once __DIR__ . '/includes/class-bloom-seo.php';
 require_once __DIR__ . '/includes/class-bloom-workshops.php';
 require_once __DIR__ . '/includes/class-bloom-content.php';
 require_once __DIR__ . '/includes/class-bloom-front.php';
+require_once __DIR__ . '/includes/class-bloom-enquiries.php';
 
 final class Bloom_Demo {
 	const FLAG = 'bloom_demo_seeded';
@@ -201,6 +202,7 @@ add_action( 'init', array( 'Bloom_Demo', 'footer' ), 20 );
 // Version-gated upgrades run on init: FTP deploys never re-run the activation hook.
 add_action( 'init', array( 'Bloom_Content', 'upgrade' ), 21 );
 Bloom_Front::init();
+Bloom_Enquiries::init();
 
 
 
@@ -209,5 +211,7 @@ register_activation_hook( __FILE__, static function () {
 	global $wp_rewrite;
 	$wp_rewrite->set_permalink_structure( '/%postname%/' );
 	Bloom_Demo::seed();
+	Bloom_Enquiries::register();
+	Bloom_Enquiries::schedule();
 	flush_rewrite_rules();
 } );
