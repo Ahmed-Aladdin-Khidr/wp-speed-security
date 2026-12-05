@@ -7,7 +7,7 @@
 defined( 'ABSPATH' ) || exit;
 
 final class Bloom_Content {
-	const VERSION = 3;
+	const VERSION = 4;
 
 	/* ---------- Small markup helpers ---------- */
 
@@ -179,7 +179,7 @@ final class Bloom_Content {
 			)
 			. self::cta( 'Come and get your hands dirty', 'Join a small-group workshop at the potting bench.', 'Book a workshop', Bloom_Workshops::booking_url( 'repotting-basics' ) );
 
-		$contact = self::lead( 'Book a workshop seat or ask us anything. We reply within one working day.' )
+		$contact = self::lead( 'Book a workshop seat or send us a message. This is a demo studio: requests are saved and shown in wp-admin, but nobody replies.' )
 			. '<!-- wp:columns {"align":"wide","className":"br-contact"} --><div class="wp-block-columns alignwide br-contact"><!-- wp:column {"width":"58.33%"} --><div class="wp-block-column" style="flex-basis:58.33%">
 <!-- wp:shortcode -->
 [bloom_contact]
