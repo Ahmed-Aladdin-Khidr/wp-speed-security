@@ -45,8 +45,8 @@ final class Bloom_Content {
 		return '<svg class="br-icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' . $paths[ $name ] . '"/></svg>';
 	}
 
-	private static function features( array $items ): string {
-		$out = '<ul class="br-features">';
+	private static function features( array $items, string $title = '' ): string {
+		$out = ( $title ? '<h2 class="screen-reader-text">' . esc_html( $title ) . '</h2>' : '' ) . '<ul class="br-features">';
 		foreach ( $items as $i ) {
 			$out .= '<li>' . self::icon( $i[0] ) . '<h3>' . esc_html( $i[1] ) . '</h3><p>' . esc_html( $i[2] ) . '</p></li>';
 		}
@@ -125,7 +125,8 @@ final class Bloom_Content {
 					array( 'bike', '24h city delivery', 'By bike, inside the city.' ),
 					array( 'card', 'Care card with every plant', 'Light, water and soil, written for your room.' ),
 					array( 'people', 'Small-group workshops', 'Real soil, no experience needed.' ),
-				)
+				),
+				'Why Bloom & Root'
 			)
 			. self::html( '<div class="br-section"><div class="br-section__head"><h2>Shop by plant type</h2><a href="' . esc_url( home_url( '/plants/' ) ) . '">See all plants <span aria-hidden="true">&rarr;</span></a></div>' . self::grid( self::indoor( true ) ) . '</div>' )
 			. self::html( '<div class="br-band"><div class="br-split"><img src="' . esc_url( self::img( 'grid-flower-1.webp' ) ) . '" alt="Red hibiscus flower against a dark background" width="800" height="600" loading="lazy" decoding="async"><div><h2>Workshops at the potting bench</h2><p>Small groups, real soil and plenty of time for questions. You take your plant home.</p><ul class="br-list">' . $next . '</ul><p class="br-actions"><a class="br-btn" href="' . esc_url( Bloom_Workshops::booking_url( 'repotting-basics' ) ) . '">Book a workshop</a> <a class="br-btn br-btn--outline" href="' . esc_url( home_url( '/workshops/' ) ) . '">All workshops</a></p></div></div></div>' )
@@ -159,6 +160,7 @@ final class Bloom_Content {
 			$f .= '<details><summary>' . esc_html( $q[0] ) . '</summary><p>' . esc_html( $q[1] ) . '</p></details>';
 		}
 		$workshops = self::lead( 'Small groups, real soil, no experience needed. Tools and soil included.' )
+			. self::h2( 'This season\'s workshops' )
 			. self::html( self::grid( $cards ) )
 			. self::h2( 'What to expect' )
 			. self::html( '<ul class="br-list"><li>Arrive 10 minutes early for a coffee.</li><li>Bring nothing: tools, pots and soil are ready.</li><li>Take your plant home with a care card.</li></ul>' )
