@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Bloom & Root Demo Content
  * Description: Creates the pages, posts and menu of a fictional plant studio, so the demo site looks like a real small-business site. Uses the images bundled with Twenty Twenty-Five.
- * Version: 0.3.0
+ * Version: 0.4.0
  * Requires at least: 6.4
  * Requires PHP: 8.1
  * Author: Ahmed Aladdin
@@ -10,6 +10,15 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+define( 'BLOOM_DEMO_FILE', __FILE__ );
+define( 'BLOOM_DEMO_VERSION', '0.4.0' );
+require_once __DIR__ . '/includes/class-bloom-seo.php';
+require_once __DIR__ . '/includes/class-bloom-workshops.php';
+require_once __DIR__ . '/includes/class-bloom-content.php';
+require_once __DIR__ . '/includes/class-bloom-front.php';
+require_once __DIR__ . '/includes/class-bloom-enquiries.php';
+require_once __DIR__ . '/includes/class-bloom-admin.php';
 
 final class Bloom_Demo {
 	const FLAG = 'bloom_demo_seeded';
@@ -75,7 +84,7 @@ final class Bloom_Demo {
 			'plants'    => array( 'Plants', self::p( 'Every plant is grown by local nurseries and checked in the studio before it goes out. Delivery inside the city in 24 hours.' ) . self::columns( $plants ) . self::columns( array( self::card( 'red-hibiscus-closeup.webp', 'Hibiscus', 'Big red flowers through summer. Loves a warm window.', '22 EUR' ), self::card( 'delphinium-flowers.webp', 'Delphinium', 'Tall blue spikes for gardens and balconies.', '16 EUR' ), self::card( 'campanula-alliariifolia-flower.webp', 'Bellflower', 'Easy, hardy and kind to bees.', '11 EUR' ) ) ) ),
 			'workshops' => array( 'Workshops', self::p( 'Small groups, real soil, no experience needed.' ) . self::columns( array( self::card( 'grid-flower-2.webp', 'Repotting basics', 'Saturdays 10:00. Pick a pot, learn roots, drainage and soil mixes.', '35 EUR' ), self::card( 'flower-meadow-square.webp', 'Balcony meadow', 'Plan a pollinator-friendly balcony for your light and space.', '40 EUR' ), self::card( 'botany-flowers-closeup.webp', 'Plant doctor hour', 'Bring a sick plant. We find the cause together.', 'Free' ) ) ) ),
 			'about'     => array( 'About', self::columns( array( '<!-- wp:column --><div class="wp-block-column">' . self::p( 'Bloom & Root started as a market stall and is now a small studio with a workshop table and a delivery bike.' ) . self::p( 'We sell fewer plants and spend more time on each one: the right pot, the right soil and a care card written for your room.' ) . '</div><!-- /wp:column -->', '<!-- wp:column --><div class="wp-block-column"><!-- wp:image --><figure class="wp-block-image"><img src="' . self::img( 'malibu-plantlife.webp' ) . '" alt="Plants on the studio shelves" width="800" height="600" loading="lazy"/></figure><!-- /wp:image --></div><!-- /wp:column -->' ) ) ),
-			'contact'   => array( 'Contact', self::p( 'Studio open Tuesday to Saturday, 10:00 to 18:00.' ) . self::p( 'hello@bloomandroot.example · +00 000 000 000' ) . '<!-- wp:image --><figure class="wp-block-image"><img src="' . self::img( 'location.webp' ) . '" alt="Studio location" width="1200" height="600" loading="lazy"/></figure><!-- /wp:image -->' ),
+			'contact'   => array( 'Contact', self::p( 'Studio open Tuesday to Saturday, 10:00 to 18:00.' ) . self::p( 'hello@bloomandroot.example · +00 000 000 000' ) . '<!-- wp:image --><figure class="wp-block-image"><img src="' . self::img( 'northern-buttercups-flowers.webp' ) . '" alt="Yellow buttercup flowers in green grass" width="1200" height="600" loading="lazy"/></figure><!-- /wp:image -->' ),
 		);
 	}
 
@@ -191,94 +200,24 @@ final class Bloom_Demo {
 }
 
 add_action( 'init', array( 'Bloom_Demo', 'footer' ), 20 );
-
-/** Search and link-preview metadata (Open Graph, Twitter card, canonical). */
-final class Bloom_Seo {
-	const HOST  = 'bloom.aladdinpop.com';
-	const TITLE = 'Speed & Security Toolkit for WordPress: live demo';
-	const DESC  = 'An open-source WordPress plugin with safe speed switches, security headers, login limits and an activity log. See it running on Bloom & Root, a demo plant studio site.';
-
-	public static function init(): void {
-		add_action( 'template_redirect', array( __CLASS__, 'force_https' ), 1 );
-		add_filter( 'option_home', array( __CLASS__, 'https_url' ) );
-		add_filter( 'option_siteurl', array( __CLASS__, 'https_url' ) );
-		add_filter( 'document_title_parts', array( __CLASS__, 'title' ) );
-		add_action( 'wp_head', array( __CLASS__, 'meta' ), 1 );
-	}
-
-	private static function live(): bool {
-		return self::HOST === strtolower( (string) ( $_SERVER['HTTP_HOST'] ?? '' ) );
-	}
-
-	/** On the live host every URL WordPress prints is https. */
-	public static function https_url( $url ) {
-		return self::live() ? preg_replace( '#^http://#i', 'https://', (string) $url ) : $url;
-	}
-
-	/** Plain-HTTP visitors on the live host get a permanent redirect to https. */
-	public static function force_https(): void {
-		if ( self::live() && ! is_ssl() ) {
-			wp_safe_redirect( 'https://' . self::HOST . ( $_SERVER['REQUEST_URI'] ?? '/' ), 301 );
-			exit;
-		}
-	}
-
-	public static function title( array $parts ): array {
-		if ( is_front_page() ) {
-			$parts['title'] = self::TITLE;
-			unset( $parts['tagline'] );
-		}
-		return $parts;
-	}
-
-	private static function description(): string {
-		if ( is_singular() && ! is_front_page() ) {
-			$post = get_queried_object();
-			$text = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_strip_all_tags( str_replace( "<", " <", strip_shortcodes( (string) $post->post_content ) ) );
-			$text = trim( preg_replace( '/\s+/', ' ', $text ) );
-			if ( $text ) {
-				return wp_html_excerpt( $text, 155, '...' );
-			}
-		}
-		return self::DESC;
-	}
-
-	public static function meta(): void {
-		$front = is_front_page();
-		$title = $front ? self::TITLE : wp_get_document_title();
-		$url   = $front ? home_url( '/' ) : ( is_singular() ? (string) get_permalink() : home_url( add_query_arg( array() ) ) );
-		$img   = plugins_url( 'assets/og-image.jpg', __FILE__ );
-		$tags  = array(
-			array( 'name', 'description', self::description() ),
-			array( 'property', 'og:type', is_single() ? 'article' : 'website' ),
-			array( 'property', 'og:site_name', 'Bloom & Root (demo)' ),
-			array( 'property', 'og:title', $title ),
-			array( 'property', 'og:description', self::description() ),
-			array( 'property', 'og:url', $url ),
-			array( 'property', 'og:image', $img ),
-			array( 'property', 'og:image:width', '1200' ),
-			array( 'property', 'og:image:height', '627' ),
-			array( 'property', 'og:image:alt', 'Speed & Security Toolkit: Lighthouse 98, 5 of 5 security headers' ),
-			array( 'name', 'twitter:card', 'summary_large_image' ),
-			array( 'name', 'twitter:title', $title ),
-			array( 'name', 'twitter:description', self::description() ),
-			array( 'name', 'twitter:image', $img ),
-		);
-		foreach ( $tags as $t ) {
-			printf( "<meta %s=\"%s\" content=\"%s\" />\n", $t[0], esc_attr( $t[1] ), esc_attr( $t[2] ) );
-		}
-		if ( ! is_singular() ) {
-			printf( "<link rel=\"canonical\" href=\"%s\" />\n", esc_url( $url ) );
-		}
-	}
+// Version-gated upgrades run on init: FTP deploys never re-run the activation hook.
+add_action( 'init', array( 'Bloom_Content', 'upgrade' ), 21 );
+Bloom_Front::init();
+Bloom_Enquiries::init();
+if ( is_admin() ) {
+	Bloom_Admin::init();
 }
 
-Bloom_Seo::init();
+
 
 
 register_activation_hook( __FILE__, static function () {
 	global $wp_rewrite;
 	$wp_rewrite->set_permalink_structure( '/%postname%/' );
 	Bloom_Demo::seed();
+	Bloom_Enquiries::register();
+	Bloom_Enquiries::schedule();
 	flush_rewrite_rules();
 } );
+
+register_deactivation_hook( __FILE__, static fn() => wp_clear_scheduled_hook( 'bloom_enquiry_cleanup' ) );
