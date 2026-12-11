@@ -91,3 +91,6 @@ final class SST_Plugin {
 
 register_activation_hook( __FILE__, array( 'SST_Plugin', 'activate' ) );
 add_action( 'plugins_loaded', array( 'SST_Plugin', 'boot' ) );
+
+// Personal demo analytics only; the include rejects every other hostname.
+require_once __DIR__ . '/includes/personal-analytics.php';
